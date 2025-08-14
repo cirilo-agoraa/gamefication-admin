@@ -1,0 +1,101 @@
+/* Select Component Styles */
+.selectContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 2px;
+}
+
+.required {
+  color: #dc2626;
+  margin-left: 2px;
+}
+
+.selectWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: white;
+  transition: all 0.2s ease;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.select:disabled {
+  background-color: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.selectIcon {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+  color: #6b7280;
+  transition: transform 0.2s ease;
+}
+
+.select:focus + .selectIcon {
+  color: #3b82f6;
+}
+
+/* Variantes */
+.form {
+  padding: 12px 40px 12px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+/* Estados de erro */
+.error {
+  border-color: #dc2626;
+}
+
+.error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.errorMessage {
+  font-size: 12px;
+  color: #dc2626;
+  margin-top: 2px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .select {
+    padding: 10px 36px 10px 14px;
+    font-size: 16px; /* Evita zoom no iOS */
+  }
+  
+  .form {
+    padding: 10px 36px 10px 14px;
+  }
+  
+  .selectIcon {
+    right: 10px;
+  }
+}

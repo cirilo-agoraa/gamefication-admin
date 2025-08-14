@@ -1,0 +1,212 @@
+/* Container principal */
+.loginContainer {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #572574 0%, #7e39a7 100%);
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Card do login */
+.loginCard {
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 420px;
+  animation: slideUp 0.6s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Cabeçalho */
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.title {
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.subtitle {
+  color: #6b7280;
+  font-size: 16px;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Formulário */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-weight: 500;
+  color: #374151;
+  font-size: 14px;
+}
+
+.input {
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 16px;
+  color: #1f2937;
+  background: #ffffff;
+  transition: all 0.3s ease;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+}
+
+.input:focus {
+  border-color: #572574;
+  box-shadow: 0 0 0 3px rgba(87, 37, 116, 0.1);
+}
+
+.input::placeholder {
+  color: #9ca3af;
+}
+
+.button {
+  background: #572574;
+  color: #ffffff;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 8px;
+  font-family: 'Inter', sans-serif;
+}
+
+.button:hover:not(:disabled) {
+  background: #7e39a7;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px rgba(87, 37, 116, 0.3);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.error {
+  background: #fef2f2;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 8px;
+  border-left: 4px solid #dc2626;
+  font-size: 14px;
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.info {
+  margin-top: 30px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #7e39a7;
+}
+
+.info p {
+  margin: 5px 0;
+  font-size: 12px;
+  color: #666;
+  font-family: monospace;
+}
+
+.info p:first-child {
+  font-weight: 600;
+  color: #333;
+}
+
+.info strong {
+  color: #333;
+  font-weight: 600;
+}
+
+/* Responsividade */
+@media (max-width: 480px) {
+  .container {
+    padding: 15px;
+  }
+  
+  .loginCard {
+    padding: 30px 20px;
+  }
+  
+  .title {
+    font-size: 24px;
+  }
+}
+
+/* Wide screens */
+@media (min-width: 1200px) {
+  .loginCard {
+    max-width: 450px;
+    padding: 48px;
+  }
+  
+  .title {
+    font-size: 32px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .loginCard {
+    max-width: 500px;
+    padding: 56px;
+  }
+  
+  .title {
+    font-size: 36px;
+  }
+  
+  .input,
+  .button {
+    font-size: 18px;
+    padding: 16px 20px;
+  }
+  
+  .label {
+    font-size: 16px;
+  }
+  
+  .subtitle {
+    font-size: 18px;
+  }
+}
