@@ -1,0 +1,67 @@
+.container {
+  padding: 1rem;
+}
+
+.headerActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.headerActions h2 {
+  margin: 0;
+}
+
+.statusActive, .statusInactive {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.statusActive {
+  background-color: var(--green-100, #e6f7e6);
+  color: var(--green-700, #2e7d32);
+}
+
+.statusInactive {
+  background-color: var(--red-100, #ffebee);
+  color: var(--red-700, #d32f2f);
+}
+
+.actionButtons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.selectedUser {
+  margin-top: 2rem;
+  padding: 1rem;
+  background-color: var(--surface-2);
+  border-radius: 4px;
+  border: 1px solid var(--surface-3);
+}
+
+.selectedUser h3 {
+  margin-top: 0;
+}
+
+.selectedUser pre {
+  background-color: var(--surface-1);
+  padding: 1rem;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.configExample {
+  margin-top: 2rem;
+}
+
+.configExample h4 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}

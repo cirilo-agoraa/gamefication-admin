@@ -7,3 +7,4 @@ export { default as Textarea } from './Textarea';
 export { default as Combo } from './Combo';
 export { default as Loading } from './Loading';
 export { default as DefaultLayout } from './DefaultLayout';
+export { default as Table } from './Table';

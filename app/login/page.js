@@ -60,11 +60,9 @@ export default function Login() {
         console.warn('Nenhum dado de usuário encontrado na resposta');
       }
       
-      // Redirecionar para dashboard
       router.push('/dashboard');
     } catch (err) {
       console.error('Erro no login:', err);
-      // O erro já é tratado pelo hook useAuth
     }
   };
 

@@ -1,0 +1,71 @@
+/* 
+  Estilos de responsividade global para o sistema
+  Este arquivo define estilos responsivos que são aplicados em todo o sistema
+  para garantir uma experiência consistente em diferentes tamanhos de tela.
+*/
+
+/* Telas grandes (1600px - 1999px) */
+@media (min-width: 1600px) and (max-width: 1999px) {
+  /* Ajustes gerais para conteúdo */
+  .content, 
+  .container, 
+  .tableContainer {
+    max-width: 95% !important;
+  }
+  
+  /* Ajustes de texto */
+  body {
+    font-size: 0.95rem;
+  }
+  
+  /* Ajustes de botões e elementos interativos */
+  button, 
+  .btn, 
+  input, 
+  select {
+    font-size: 0.9rem;
+  }
+}
+
+/* Telas ultra-largas (2000px+) */
+@media (min-width: 2000px) {
+  /* Ajustes gerais para conteúdo */
+  .content, 
+  .container, 
+  .tableContainer {
+    max-width: 90% !important;
+  }
+  
+  /* Ajustes de texto */
+  body {
+    font-size: 0.9rem;
+  }
+  
+  /* Ajustes de botões e elementos interativos */
+  button, 
+  .btn, 
+  input, 
+  select {
+    font-size: 0.85rem;
+  }
+  
+  /* Reduzir margens e paddings em geral para aproveitar melhor o espaço */
+  .card, 
+  .panel, 
+  .section {
+    padding: 0.9rem !important;
+  }
+  
+  /* Ajustar tamanhos de header */
+  h1 {
+    font-size: 1.8rem !important;
+  }
+  
+  h2 {
+    font-size: 1.5rem !important;
+  }
+  
+  h3 {
+    font-size: 1.3rem !important;
+  }
+}

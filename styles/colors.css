@@ -131,7 +131,7 @@
 =========================================== */
 
 /* Backgrounds */
-.bg-primary { background: var(--primary-gradient); }
+.bg-primary { background: var(--primary-start); }
 .bg-primary-solid { background: var(--primary-start); }
 .bg-white { background: var(--bg-primary); }
 .bg-card { background: var(--bg-card); }

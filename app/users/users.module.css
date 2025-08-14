@@ -11,6 +11,18 @@
   gap: 20px;
 }
 
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 2rem;
+  background-color: var(--surface-1, #ffffff);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
 .spinner {
   width: 40px;
   height: 40px;
@@ -86,36 +98,69 @@
 }
 
 .content {
-  padding: 30px 40px;
-  max-width: 1400px;
+  padding: 20px;
+  max-width: 1600px;
   margin: 0 auto;
+  width: 100%;
+}
+
+/* Responsividade para telas grandes */
+@media (min-width: 1600px) {
+  .content {
+    max-width: 1800px;
+    padding: 15px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .content {
+    max-width: 2000px;
+    padding: 10px;
+  }
 }
 
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 15px;
   background: white;
-  padding: 20px;
+  padding: 15px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Responsividade da toolbar para telas grandes */
+@media (min-width: 1600px) {
+  .toolbar {
+    margin-bottom: 12px;
+    padding: 12px 15px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .toolbar {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+  }
+}
+
 .searchSection {
   display: flex;
+  flex-direction: row;
+  align-items: center;
   gap: 15px;
   flex: 1;
-  max-width: 600px;
+  max-width: 800px;
+}
+
+.searchInputWrapper {
+  flex: 0 0 320px;
 }
 
 .searchInput {
-  flex: 1;
-  padding: 12px 16px;
-  border: 2px solid #e1e5e9;
-  border-radius: 8px;
+  width: 100%;
   font-size: 14px;
-  transition: border-color 0.3s ease;
 }
 
 .searchInput:focus {
@@ -130,6 +175,52 @@
   font-size: 14px;
   background: white;
   min-width: 200px;
+}
+
+/* Responsividade dos controles para telas grandes */
+@media (min-width: 1200px) {
+  .searchSection {
+    max-width: 750px;
+    gap: 15px;
+  }
+  
+  .searchInputWrapper {
+    flex: 0 0 350px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .searchSection {
+    max-width: 850px;
+    gap: 12px;
+  }
+  
+  .searchInputWrapper {
+    flex: 0 0 400px;
+  }
+
+  .filterSelect {
+    padding: 10px 14px;
+    font-size: 13px;
+    min-width: 180px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .searchSection {
+    max-width: 950px;
+    gap: 10px;
+  }
+  
+  .searchInputWrapper {
+    flex: 0 0 450px;
+  }
+  
+  .filterSelect {
+    padding: 8px 12px;
+    font-size: 12px;
+    min-width: 160px;
+  }
 }
 
 .createBtn {
@@ -155,6 +246,14 @@
   overflow: hidden;
 }
 
+.tableWrapper {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  padding: .5rem;
+}
+
 .emptyState {
   padding: 60px 20px;
   text-align: center;
@@ -172,10 +271,23 @@
 /* Table Styles */
 .tableContainer {
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
   overflow: hidden;
-  margin: 20px;
+  margin: 15px 0;
+  width: 100%;
+}
+
+/* Responsividade para tabela em telas grandes */
+@media (min-width: 1600px) {
+  .tableContainer {
+    margin: 12px 0;
+  }
+}
+
+@media (min-width: 2000px) {
+  .tableContainer {
+    margin: 10px 0;
+  }
 }
 
 .usersTable {
@@ -223,8 +335,8 @@
 .usersTable td {
   padding: 16px 12px;
   vertical-align: middle;
-  color: var(--text-primary);
-  /* background: var(--bg-primary); */
+  color: #222;
+  background: #fff;
 }
 
 .usersTable td:first-child {
@@ -281,6 +393,53 @@
 .dateText {
   color: #6b7280;
   font-size: 13px;
+}
+
+/* Responsividade dos badges e textos para telas grandes */
+@media (min-width: 1600px) {
+  .levelBadge {
+    padding: 3px 10px;
+    font-size: 11px;
+    border-radius: 14px;
+  }
+  
+  .pointsValue {
+    font-size: 14px;
+  }
+  
+  .userBadge {
+    padding: 3px 8px;
+    font-size: 10px;
+    border-radius: 14px;
+    letter-spacing: 0.4px;
+  }
+  
+  .dateText {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .levelBadge {
+    padding: 2px 8px;
+    font-size: 10px;
+    border-radius: 12px;
+  }
+  
+  .pointsValue {
+    font-size: 13px;
+  }
+  
+  .userBadge {
+    padding: 2px 6px;
+    font-size: 9px;
+    border-radius: 12px;
+    letter-spacing: 0.3px;
+  }
+  
+  .dateText {
+    font-size: 11px;
+  }
 }
 
 .userCard {
@@ -379,9 +538,13 @@
   min-width: 60px;
   text-align: center;
   display: inline-block;
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #222;
+  text-shadow: none;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.departmentBadge[data-dark="true"] {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.18);
 }
 
 .noDepartment {
@@ -423,6 +586,76 @@
   display: flex;
   justify-content: center;
   gap: 8px;
+  min-width: 120px;
+}
+
+/* Responsividade dos botões de ações para telas grandes */
+@media (min-width: 1600px) {
+  .userActions {
+    gap: 6px;
+    min-width: 110px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .userActions {
+    gap: 5px;
+    min-width: 100px;
+  }
+}
+
+.actionsColumn {
+  min-width: 135px;
+  text-align: center;
+}
+
+/* Responsividade para a coluna de ações */
+@media (min-width: 1600px) {
+  .actionsColumn {
+    min-width: 125px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .actionsColumn {
+    min-width: 115px;
+  }
+}
+
+.actionSection{
+  display: flex;
+  gap: 1rem;  
+}
+
+/* Para telas pequenas */
+@media (max-width: 768px) {
+  .searchSection {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  
+  .searchInputWrapper {
+    width: 100%;
+  }
+  
+  .filterButtons {
+    overflow-x: auto;
+    padding-bottom: 5px; /* Para a barra de rolagem */
+    margin-top: 10px;
+    width: 100%;
+  }
+  
+  .toolbar {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  
+  .actionSection {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 .actionBtn {
@@ -520,7 +753,8 @@
   }
   
   .searchSection {
-    flex-direction: column;
+    display: flex;
+    align-items: center;
     max-width: none;
   }
   
@@ -704,7 +938,7 @@
   display: block;
   margin-bottom: 6px;
   font-weight: 500;
-  color: #374151;
+  color: #222;
   font-size: 0.875rem;
 }
 
@@ -716,7 +950,8 @@
   border-radius: 8px;
   font-size: 0.875rem;
   transition: all 0.2s;
-  background-color: white;
+  background-color: #fff;
+  color: #222;
 }
 
 .formGroup input:focus,
@@ -782,5 +1017,221 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* Estilos para indicadores de status */
+.statusActive,
+.statusInactive {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.statusActive {
+  background-color: rgba(80, 200, 120, 0.15);
+  color: #2e7d32;
+}
+
+.statusInactive {
+  background-color: rgba(240, 50, 50, 0.15);
+  color: #c62828;
+}
+
+.statusActive::before,
+.statusInactive::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.statusActive::before {
+  background-color: #2e7d32;
+}
+
+.statusInactive::before {
+  background-color: #c62828;
+}
+
+/* Estilos para informações do usuário */
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.userAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-gradient);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.userName {
+  font-weight: 500;
+}
+
+/* Estilo para tag de departamento */
+.departmentTag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+}
+
+/* Estilos para botões de ação */
+.actionButtons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.actionButton {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.viewButton {
+  background-color: rgba(30, 60, 114, 0.1);
+  color: var(--primary-dark);
+}
+
+.viewButton:hover {
+  background-color: rgba(30, 60, 114, 0.2);
+}
+
+.editButton {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #b45309;
+}
+
+.editButton:hover {
+  background-color: rgba(245, 158, 11, 0.2);
+}
+
+.deleteButton {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: #b91c1c;
+}
+
+.deleteButton:hover {
+  background-color: rgba(220, 38, 38, 0.2);
+}
+
+/* Estilos para badges de nível e pontos */
+.levelBadge, .pointsBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.levelBadge {
+  background-color: rgba(30, 60, 114, 0.1);
+  color: var(--primary-dark);
+}
+
+.pointsBadge {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #b45309;
+}
+
+/* Estilos para os botões de filtro */
+.filterButtons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.filterButtons button {
+  padding: 10px 16px;
+  height: 42px;  /* Altura fixa para alinhar com o input */
+  border: 2px solid #e1e5e9;
+  background-color: white;
+  color: #4b5563;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.filterIcon {
+  width: 16px;
+  height: 16px;
+  transition: all 0.2s ease;
+}
+
+.filterButtons button:hover {
+  background-color: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.filterButtons button.active {
+  background: var(--primary-gradient);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 2px 5px rgba(30, 60, 114, 0.2);
+}
+
+.filterCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background-color: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.filterButtons button.active .filterCount {
+  background-color: rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+/* Responsividade para os filtros */
+@media (min-width: 1600px) {
+  .filterButtons button {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .filterButtons button {
+    padding: 6px 12px;
+    font-size: 12px;
   }
 }

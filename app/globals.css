@@ -1,6 +1,7 @@
-/* Importar sistema de cores e fontes */
+/* Importar sistema de cores, fontes e responsividade */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import '../styles/colors.css';
+@import '../styles/responsive.css';
 
 :root {
   --background: #ffffff;
