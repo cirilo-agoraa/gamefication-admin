@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:2001';
 
 export async function POST(request) {
   try {
@@ -15,7 +15,7 @@ export async function POST(request) {
     }
 
     // Fazer requisição para a API real
-    const response = await fetch(`${API_URL}/api/admin/login`, {
+    const response = await fetch(`${API_URL}/auth/admin/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

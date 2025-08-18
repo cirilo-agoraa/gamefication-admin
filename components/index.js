@@ -8,3 +8,12 @@ export { default as Combo } from './Combo';
 export { default as Loading } from './Loading';
 export { default as DefaultLayout } from './DefaultLayout';
 export { default as Table } from './Table';
+export { default as Button } from './Button';
+export { 
+  default as Modal,
+  ModalActions,
+  ModalContent,
+  ModalFormGroup,
+  ModalFormRow,
+  ModalConfirm
+} from './Modal';

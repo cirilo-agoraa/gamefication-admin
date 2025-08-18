@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { useGameData } from '@/hooks/useFetch';
 import apiService from '@/lib/apiService';
-import { SearchBar, DataGrid, Input, Select, Textarea, Combo, Loading, DefaultLayout } from '@/components';
+import { Table, Input, Combo, Select, Textarea, Loading, DefaultLayout, Button } from '@/components';
+import { TaskModal } from '@/components/modals';
 import styles from './tasks.module.css';
 
 export default function Tasks() {
@@ -66,11 +67,46 @@ export default function Tasks() {
       setLoading(true);
       const result = await getTasks();
       console.log('Dados das tarefas da API:', result);
-      const tasksWithDepartments = processTasksWithDepartmentNames(result.data || result.tasks || result);
-      setTasks(tasksWithDepartments);
-    } catch (err) {
-      console.error('Erro ao carregar tarefas:', err);
+
+      // Lidar com diferentes formatos de resposta da API
+      let taskData;
+      if (result && result.data && Array.isArray(result.data)) {
+        taskData = result.data;
+      } else if (result && result.tasks && Array.isArray(result.tasks)) {
+        taskData = result.tasks;
+      } else if (Array.isArray(result)) {
+        taskData = result;
+      } else if (result && typeof result === 'object') {
+        // Se o resultado for o objeto com a estrutura {data: [], status: 200, ok: true}
+        taskData = Array.isArray(result.data) ? result.data : [];
+      } else {
+        console.warn('Formato de resposta da API não reconhecido, usando dados de exemplo');
+        taskData = [
+          {
+            id: 1,
+            title: "Primeira Conexão",
+            description: "Faça seu primeiro login no sistema",
+            category: "general",
+            difficulty: "easy",
+            points: 50,
+            status: "pending",
+            dueDate: null,
+            isActive: true,
+            isGeneral: true,
+            isSprint: false,
+            createdAt: "2025-08-11T17:19:52.154Z",
+            updatedAt: "2025-08-11T17:19:52.154Z"
+          }
+        ];
+      }
+
+      const processedTasks = processTasksWithDepartmentNames(taskData);
+      setTasks(processedTasks);
+      setFilteredTasks(processedTasks);
+    } catch (error) {
+      console.error('Erro ao carregar tarefas:', error);
       setTasks([]);
+      setFilteredTasks([]);
     } finally {
       setLoading(false);
     }
@@ -78,91 +114,104 @@ export default function Tasks() {
 
   const loadCategories = async () => {
     try {
+      // Tentar carregar categorias da API
       const result = await getTaskCategories();
-      const categoryData = result.data || result.categories || result;
-      setCategories(Array.isArray(categoryData) ? categoryData : []);
-    } catch (err) {
-      console.error('Erro ao carregar categorias:', err);
-      setCategories([]);
+      if (result && Array.isArray(result.data)) {
+        setCategories(result.data);
+      } else {
+        // Categorias padrão caso a API não retorne dados
+        setCategories([
+          { id: 'general', name: 'Geral' },
+          { id: 'technical', name: 'Técnica' },
+          { id: 'communication', name: 'Comunicação' },
+          { id: 'management', name: 'Gerenciamento' }
+        ]);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar categorias:', error);
+      // Categorias padrão em caso de erro
+      setCategories([
+        { id: 'general', name: 'Geral' },
+        { id: 'technical', name: 'Técnica' },
+        { id: 'communication', name: 'Comunicação' },
+        { id: 'management', name: 'Gerenciamento' }
+      ]);
     }
   };
 
   const loadDepartments = async () => {
     try {
-      // API de departamentos não implementada ainda
-      setDepartments([]);
-    } catch (err) {
-      console.error('Erro ao carregar departamentos:', err);
-      setDepartments([]);
-    }
-  };
-
-  // Função para buscar tarefa específica para edição
-  const loadTaskForEdit = async (taskId) => {
-    try {
-      setModalLoading(true);
-      const result = await getTaskById(taskId);
-      const task = result.data || result.task || result;
-      
-      if (task) {
-        setFormData({
-          title: task.title || '',
-          description: task.description || '',
-          category: task.category || 'general',
-          points: task.points || 10,
-          difficulty: task.difficulty || 'easy',
-          isActive: task.isActive !== undefined ? task.isActive : true,
-          dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
-          requirements: task.requirements || [],
-          departmentId: task.departmentId || null,
-          teamId: task.teamId || null
-        });
-        setSelectedTask(task);
+      // Idealmente, buscar departamentos da API
+      const result = await apiService.get('/departments');
+      if (result && result.data && Array.isArray(result.data)) {
+        setDepartments(result.data);
+      } else {
+        // Departamentos padrão caso a API não retorne dados
+        setDepartments([
+          { id: 1, name: 'Tecnologia' },
+          { id: 2, name: 'Marketing' },
+          { id: 3, name: 'Vendas' },
+          { id: 4, name: 'Recursos Humanos' }
+        ]);
       }
-    } catch (err) {
-      console.error('Erro ao carregar tarefa para edição:', err);
-      alert('Erro ao carregar dados da tarefa');
-    } finally {
-      setModalLoading(false);
+    } catch (error) {
+      console.error('Erro ao carregar departamentos:', error);
+      // Departamentos padrão em caso de erro
+      setDepartments([
+        { id: 1, name: 'Tecnologia' },
+        { id: 2, name: 'Marketing' },
+        { id: 3, name: 'Vendas' },
+        { id: 4, name: 'Recursos Humanos' }
+      ]);
     }
   };
 
-  // Effect para aplicar filtros
-  useEffect(() => {
-    let filtered = tasks;
+  const filterTasks = () => {
+    let result = tasks;
 
-    // Filtro por termo de busca
-    if (searchTerm) {
-      filtered = filtered.filter(task =>
-        task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        task.description.toLowerCase().includes(searchTerm.toLowerCase())
+    // Filtrar pelo termo de pesquisa (case insensitive)
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase().trim();
+      result = result.filter(task => 
+        task.title?.toLowerCase().includes(term) || 
+        task.description?.toLowerCase().includes(term)
       );
     }
 
-    // Filtro por status
+    // Filtrar por status
     if (filterStatus !== 'all') {
-      filtered = filtered.filter(task => {
-        if (filterStatus === 'active') return task.isActive;
-        if (filterStatus === 'inactive') return !task.isActive;
-        return task.status === filterStatus;
-      });
+      if (filterStatus === 'active') {
+        result = result.filter(task => task.isActive);
+      } else if (filterStatus === 'inactive') {
+        result = result.filter(task => !task.isActive);
+      } else if (filterStatus === 'completed') {
+        result = result.filter(task => task.status === 'completed');
+      } else if (filterStatus === 'pending') {
+        result = result.filter(task => task.status === 'pending');
+      }
     }
 
-    // Filtro por categoria
+    // Filtrar por categoria
     if (filterCategory !== 'all') {
-      filtered = filtered.filter(task => task.category === filterCategory);
+      result = result.filter(task => task.category === filterCategory);
     }
 
-    // Filtro por departamento
+    // Filtrar por departamento
     if (filterDepartment !== 'all') {
-      filtered = filtered.filter(task => {
-        if (filterDepartment === 'TODOS') return task.isGeneral;
-        return task.departmentId === parseInt(filterDepartment);
-      });
+      if (filterDepartment === 'general') {
+        result = result.filter(task => task.isGeneral);
+      } else {
+        result = result.filter(task => task.departmentId === parseInt(filterDepartment));
+      }
     }
 
-    setFilteredTasks(filtered);
-  }, [tasks, searchTerm, filterStatus, filterCategory, filterDepartment]);
+    setFilteredTasks(result);
+  };
+
+  // Aplicar filtros quando os estados de filtro mudarem
+  useEffect(() => {
+    filterTasks();
+  }, [searchTerm, filterStatus, filterCategory, filterDepartment, tasks]);
 
   const resetForm = () => {
     setFormData({
@@ -173,6 +222,8 @@ export default function Tasks() {
       difficulty: 'easy',
       isActive: true,
       dueDate: '',
+      isGeneral: true,
+      isSprint: false,
       requirements: [],
       departmentId: null,
       teamId: null
@@ -180,188 +231,102 @@ export default function Tasks() {
     setSelectedTask(null);
   };
 
+  const handleAddNewTask = () => {
+    resetForm();
+    setModalMode('create');
+    setShowModal(true);
+  };
+
+  const handleViewTask = (taskId) => {
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+      setSelectedTask(task);
+      setModalMode('view');
+      setShowModal(true);
+    }
+  };
+
+  const loadTaskForEdit = async (taskId) => {
+    try {
+      const task = tasks.find(t => t.id === taskId);
+      if (task) {
+        setFormData({
+          ...task,
+          dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
+        });
+        setSelectedTask(task);
+        setModalMode('edit');
+      }
+    } catch (error) {
+      console.error('Erro ao carregar tarefa para edição:', error);
+    }
+  };
+
+  const handleEditTask = (taskId) => {
+    loadTaskForEdit(taskId);
+    setShowModal(true);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (!formData.title.trim()) {
-      alert('O título é obrigatório!');
-      return;
-    }
+    setModalLoading(true);
 
     try {
-      setModalLoading(true);
-      
-      const taskData = {
+      const payload = {
         ...formData,
-        dueDate: formData.dueDate || null,
-        points: parseInt(formData.points) || 10
+        points: Number(formData.points)
       };
 
+      let result;
       if (modalMode === 'edit' && selectedTask) {
-        await updateTask(selectedTask.id, taskData);
+        result = await updateTask(selectedTask.id, payload);
       } else {
-        await createTask(taskData);
+        result = await createTask(payload);
       }
 
-      setShowModal(false);
-      resetForm();
-      loadTasks(); // Recarregar lista
-      
-    } catch (err) {
-      console.error('Erro ao salvar tarefa:', err);
-      alert('Erro ao salvar tarefa. Tente novamente.');
+      if (result) {
+        setShowModal(false);
+        loadTasks(); // Recarregar tarefas
+        resetForm();
+      }
+    } catch (error) {
+      console.error('Erro ao salvar tarefa:', error);
+      alert('Erro ao salvar tarefa. Por favor, tente novamente.');
     } finally {
       setModalLoading(false);
     }
   };
 
-  const handleEdit = (task) => {
-    setModalMode('edit');
-    setSelectedTask(task);
-    loadTaskForEdit(task.id);
-    setShowModal(true);
-  };
-
-  const handleView = (task) => {
-    setModalMode('view');
-    setSelectedTask(task);
-    setShowModal(true);
-  };
-
   const handleDelete = async (taskId) => {
-    if (window.confirm('Tem certeza que deseja excluir esta tarefa?')) {
-      try {
-        await deleteTask(taskId);
-        loadTasks(); // Recarregar lista
-      } catch (err) {
-        console.error('Erro ao excluir tarefa:', err);
-        alert('Erro ao excluir tarefa. Tente novamente.');
+    try {
+      const result = await deleteTask(taskId);
+      if (result) {
+        // Remover a tarefa do estado
+        setTasks(tasks.filter(task => task.id !== taskId));
       }
+    } catch (error) {
+      console.error('Erro ao excluir tarefa:', error);
+      alert('Erro ao excluir tarefa. Por favor, tente novamente.');
     }
   };
 
-  const handleCreate = () => {
-    setModalMode('create');
-    resetForm();
-    setShowModal(true);
-  };
-
-  // Configuração das colunas da tabela
-  const columns = [
-    {
-      key: 'title',
-      title: 'Título',
-      render: (task) => (
-        <div className={styles.cellTitle} title={task.title}>
-          {task.title}
-        </div>
-      )
-    },
-    {
-      key: 'category',
-      title: 'Categoria',
-      render: (task) => {
-        const category = categories.find(cat => cat.id === task.category);
-        return (
-          <span className={styles.cellCategory}>
-            {category ? category.name : task.category}
-          </span>
-        );
-      }
-    },
-    {
-      key: 'points',
-      title: 'Pontos',
-      render: (task) => (
-        <div className={styles.cellPoints}>
-          {task.points}
-        </div>
-      )
-    },
-    {
-      key: 'difficulty',
-      title: 'Dificuldade',
-      render: (task) => {
-        const difficultyMap = {
-          easy: { label: 'Fácil', className: styles.difficultyEasy },
-          medium: { label: 'Médio', className: styles.difficultyMedium },
-          hard: { label: 'Difícil', className: styles.difficultyHard }
-        };
-        const difficulty = difficultyMap[task.difficulty] || { label: task.difficulty, className: styles.difficultyMedium };
-        return (
-          <span className={difficulty.className}>
-            {difficulty.label}
-          </span>
-        );
-      }
-    },
-    {
-      key: 'department',
-      title: 'Departamento',
-      render: (task) => (
-        <div className={styles.cellDepartment}>
-          {task.isGeneral ? 'TODOS' : (task.department || 'Específico')}
-        </div>
-      )
-    },
-    {
-      key: 'status',
-      title: 'Status',
-      render: (task) => (
-        <span className={`${styles.status} ${styles[task.isActive ? 'active' : 'inactive']}`}>
-          {task.isActive ? 'Ativa' : 'Inativa'}
-        </span>
-      )
-    },
-    {
-      key: 'actions',
-      title: 'Ações',
-      render: (task) => (
-        <div className={styles.actions}>
-          <button
-            onClick={() => handleView(task)}
-            className={styles.viewBtn}
-            title="Visualizar"
-          >
-            👁️
-          </button>
-          <button
-            onClick={() => handleEdit(task)}
-            className={styles.editBtn}
-            title="Editar"
-          >
-            ✏️
-          </button>
-          <button
-            onClick={() => handleDelete(task.id)}
-            className={styles.deleteBtn}
-            title="Excluir"
-          >
-            🗑️
-          </button>
-        </div>
-      )
-    }
-  ];
-
-  // Opções para os filtros
   const statusOptions = [
-    { value: 'all', label: 'Todos' },
-    { value: 'active', label: 'Ativas' },
-    { value: 'inactive', label: 'Inativas' },
-    { value: 'pending', label: 'Pendentes' },
-    { value: 'completed', label: 'Concluídas' }
-  ];
-
-  const categoryOptions = [
-    { value: 'all', label: 'Todas' },
-    ...categories.map(cat => ({ value: cat.id, label: cat.name }))
+    { value: 'all', label: 'Todos os Status' },
+    { value: 'active', label: 'Ativo' },
+    { value: 'inactive', label: 'Inativo' },
+    { value: 'completed', label: 'Concluído' },
+    { value: 'pending', label: 'Pendente' }
   ];
 
   const departmentOptions = [
-    { value: 'all', label: 'Todos' },
-    { value: 'TODOS', label: 'TODOS (Geral)' },
+    { value: 'all', label: 'Todos os Departamentos' },
+    { value: 'general', label: 'Tarefas Gerais' },
     ...departments.map(dept => ({ value: dept.id.toString(), label: dept.name }))
+  ];
+
+  const categoryOptions = [
+    { value: 'all', label: 'Todas as Categorias' },
+    ...categories.map(cat => ({ value: cat.id, label: cat.name }))
   ];
 
   const difficultyOptions = [
@@ -370,195 +335,198 @@ export default function Tasks() {
     { value: 'hard', label: 'Difícil' }
   ];
 
-  if (authLoading) {
-    return <div className={styles.loading}>Carregando...</div>;
-  }
-
-  if (!isAuthenticated) {
-    return null; // useEffect já vai redirecionar
-  }
-
-  return (
-    <DefaultLayout title="Gestão de Tarefas">
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Gestão de Tarefas</h1>
+  const columns = [
+    {
+      id: 'title',
+      label: 'Título',
+      className: styles.titleColumn,
+      render: (row) => (
+        <div className={styles.titleCell}>
+          <span className={styles.taskTitle}>{row.title}</span>
+          <span className={styles.taskDescription}>{row.description}</span>
+        </div>
+      )
+    },
+    {
+      id: 'category',
+      label: 'Categoria',
+      className: styles.categoryColumn,
+      render: (row) => (
+        <span className={styles.cellCategory}>
+          {categories.find(cat => cat.id === row.category)?.name || row.category || 'Geral'}
+        </span>
+      )
+    },
+    {
+      id: 'points',
+      label: 'Pontos',
+      className: styles.pointsColumn,
+      render: (row) => (
+        <span className={styles.cellPoints}>{row.points}</span>
+      )
+    },
+    {
+      id: 'difficulty',
+      label: 'Dificuldade',
+      className: styles.difficultyColumn,
+      render: (row) => {
+        const difficultyMap = {
+          easy: { label: 'Fácil', className: styles.difficultyEasy },
+          medium: { label: 'Médio', className: styles.difficultyMedium },
+          hard: { label: 'Difícil', className: styles.difficultyHard }
+        };
+        
+        const difficulty = difficultyMap[row.difficulty] || 
+          { label: row.difficulty || 'Médio', className: styles.difficultyMedium };
+          
+        return <span className={difficulty.className}>{difficulty.label}</span>;
+      }
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      className: styles.statusColumn,
+      render: (row) => (
+        <span className={`${styles.status} ${row.isActive ? styles.statusActive : styles.statusInactive}`}>
+          {row.isActive ? 'Ativa' : 'Inativa'}
+        </span>
+      )
+    },
+    {
+      id: 'type',
+      label: 'Tipo',
+      className: styles.typeColumn,
+      render: (row) => (
+        <div className={styles.cellType}>
+          {row.isGeneral && <span className={styles.typeBadge}>Geral</span>}
+          {row.isSprint && <span className={`${styles.typeBadge} ${styles.typeSprint}`}>Sprint</span>}
+          {!row.isGeneral && !row.isSprint && <span className={styles.typeBadge}>Específico</span>}
+        </div>
+      )
+    },
+    {
+      id: 'actions',
+      label: 'Ações',
+      className: styles.actionsColumn,
+      render: (row) => (
+        <div className={styles.actions}>
           <button 
-            onClick={handleCreate}
-            className={styles.createButton}
+            onClick={() => handleViewTask(row.id)} 
+            className={`${styles.actionButton} ${styles.viewButton}`}
+            title="Ver detalhes"
           >
-            + Nova Tarefa
+            Ver
+          </button>
+          <button 
+            onClick={() => handleEditTask(row.id)} 
+            className={`${styles.actionButton} ${styles.editButton}`}
+            title="Editar tarefa"
+          >
+            Editar
+          </button>
+          <button 
+            onClick={() => {
+              if (window.confirm(`Tem certeza que deseja excluir a tarefa "${row.title}"?`)) {
+                handleDelete(row.id);
+              }
+            }} 
+            className={`${styles.actionButton} ${styles.deleteButton}`}
+            title="Excluir tarefa"
+          >
+            Excluir
           </button>
         </div>
+      )
+    }
+  ];
 
-        <div className={styles.filters}>
-          <SearchBar
+  return (
+    <DefaultLayout>
+      <div className={styles.pageHeader}>
+        <h1 className={styles.pageTitle}>Gerenciamento de Tarefas</h1>
+        <Button 
+          onClick={handleAddNewTask}
+          color="primary"
+          className={styles.addButton}
+        >
+          Nova Tarefa
+        </Button>
+      </div>
+
+      {/* Filtros */}
+      <div className={styles.filterRow}>
+        <div className={styles.searchContainer}>
+          <Input
             placeholder="Buscar tarefas..."
             value={searchTerm}
-            onChange={setSearchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={styles.searchInput}
           />
-          
-          <div className={styles.filterRow}>
+        </div>
+        <div className={styles.filterContainer}>
           <Select
-            label="Status"
             value={filterStatus}
-            onChange={setFilterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
             options={statusOptions}
+            placeholder="Status"
+            className={styles.filterSelect}
           />
-          
           <Combo
-            label="Categoria"
             value={filterCategory}
-            onChange={setFilterCategory}
+            onChange={(e) => {
+              const value = e.target ? e.target.value : e;
+              setFilterCategory(value);
+            }}
             options={categoryOptions}
-            placeholder="Selecione uma categoria"
+            placeholder="Categoria"
+            className={styles.filterSelect}
           />
-          
-          <Combo
-            label="Departamento"
+          <Select
             value={filterDepartment}
-            onChange={setFilterDepartment}
+            onChange={(e) => setFilterDepartment(e.target.value)}
             options={departmentOptions}
-            placeholder="Selecione um departamento"
+            placeholder="Departamento"
+            className={styles.filterSelect}
           />
         </div>
       </div>
 
+      {/* Tabela de tarefas */}
       {loading ? (
-        <Loading 
-          type="skeleton" 
-          message="Carregando tarefas..." 
-          tableMode={true}
-          className={styles.loadingContainer}
-        />
+        <div className={styles.loadingContainer}>
+          <Loading />
+        </div>
       ) : (
-        <DataGrid
-          data={filteredTasks}
-          columns={columns}
-          emptyMessage="Nenhuma tarefa encontrada"
-          className={styles.apiDataGrid}
-        />
+        <>
+          {filteredTasks.length > 0 ? (
+            <Table
+              data={filteredTasks}
+              columns={columns}
+              className={styles.tasksTable}
+            />
+          ) : (
+            <div className={styles.emptyState}>
+              {searchTerm || filterStatus !== 'all' || filterCategory !== 'all' || filterDepartment !== 'all' ? 
+                'Nenhuma tarefa encontrada com os filtros atuais.' : 
+                'Nenhuma tarefa cadastrada no sistema.'}
+            </div>
+          )}
+        </>
       )}
 
-      {showModal && (
-        <div className={styles.modal}>
-          <div className={styles.modalContent}>
-            <div className={styles.modalHeader}>
-              <h2>
-                {modalMode === 'create' && 'Nova Tarefa'}
-                {modalMode === 'edit' && 'Editar Tarefa'}
-                {modalMode === 'view' && 'Visualizar Tarefa'}
-              </h2>
-              <button 
-                onClick={() => {
-                  setShowModal(false);
-                  resetForm();
-                }}
-                className={styles.closeButton}
-              >
-                ×
-              </button>
-            </div>
-            
-            <form onSubmit={handleSubmit} className={styles.form}>
-              <Input
-                label="Título"
-                value={formData.title}
-                onChange={(value) => setFormData({...formData, title: value})}
-                required
-                disabled={modalMode === 'view'}
-              />
-              
-              <Textarea
-                label="Descrição"
-                value={formData.description}
-                onChange={(value) => setFormData({...formData, description: value})}
-                rows={4}
-                disabled={modalMode === 'view'}
-              />
-              
-              <div className={styles.formRow}>
-                <Combo
-                  label="Categoria"
-                  value={formData.category}
-                  onChange={(value) => setFormData({...formData, category: value})}
-                  options={categories.map(cat => ({ value: cat.id, label: cat.name }))}
-                  disabled={modalMode === 'view'}
-                />
-                
-                <Select
-                  label="Dificuldade"
-                  value={formData.difficulty}
-                  onChange={(value) => setFormData({...formData, difficulty: value})}
-                  options={difficultyOptions}
-                  disabled={modalMode === 'view'}
-                />
-              </div>
-              
-              <div className={styles.formRow}>
-                <Input
-                  label="Pontos"
-                  type="number"
-                  value={formData.points}
-                  onChange={(value) => setFormData({...formData, points: value})}
-                  min="1"
-                  disabled={modalMode === 'view'}
-                />
-                
-                <Input
-                  label="Data de Vencimento"
-                  type="date"
-                  value={formData.dueDate}
-                  onChange={(value) => setFormData({...formData, dueDate: value})}
-                  disabled={modalMode === 'view'}
-                />
-              </div>
-              
-              <div className={styles.checkboxGroup}>
-                <label className={styles.checkbox}>
-                  <input
-                    type="checkbox"
-                    checked={formData.isActive}
-                    onChange={(e) => setFormData({...formData, isActive: e.target.checked})}
-                    disabled={modalMode === 'view'}
-                  />
-                  Tarefa Ativa
-                </label>
-              </div>
-              
-              {modalMode !== 'view' && (
-                <div className={styles.formActions}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowModal(false);
-                      resetForm();
-                    }}
-                    className={styles.cancelButton}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={modalLoading}
-                    className={styles.submitButton}
-                  >
-                    {modalLoading ? (
-                      <span className={styles.buttonLoading}>
-                        <span className={styles.buttonSpinner}></span>
-                        Salvando...
-                      </span>
-                    ) : (
-                      modalMode === 'edit' ? 'Salvar' : 'Criar'
-                    )}
-                  </button>
-                </div>
-              )}
-            </form>
-          </div>
-        </div>
-      )}
-      </div>
+      {/* Modal de Tarefa */}
+      <TaskModal
+        isOpen={showModal}
+        onClose={() => {
+          setShowModal(false);
+          resetForm();
+        }}
+        onSuccess={loadTasks}
+        task={selectedTask}
+        mode={modalMode}
+        categories={categories}
+        departments={departments}
+      />
     </DefaultLayout>
   );
 }

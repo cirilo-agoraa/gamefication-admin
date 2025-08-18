@@ -126,8 +126,28 @@
   text-align: center;
   padding: 3rem !important;
   color: #6b7280;
-  font-style: italic;
   background: #f9fafb !important;
+}
+
+.emptyStateContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.emptyIcon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  opacity: 0.6;
+}
+
+.emptyStateContainer p {
+  font-size: 1rem;
+  color: #6b7280;
+  margin: 0;
+  font-style: italic;
 }
 
 /* Estilos para o estado de carregamento */

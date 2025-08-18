@@ -45,9 +45,12 @@ export default function Table({
 
   // Ordenar os dados
   const sortedData = useMemo(() => {
-    if (!sortField || !data || !data.length) return data || [];
+    if (!sortField || !Array.isArray(data) || data.length === 0) return Array.isArray(data) ? data : [];
     
     return [...data].sort((a, b) => {
+      // Verificação de segurança para objetos nulos ou indefinidos
+      if (!a || !b) return 0;
+      
       // Verificar se os objetos têm a propriedade
       if (!a.hasOwnProperty(sortField) && !b.hasOwnProperty(sortField)) return 0;
       if (!a.hasOwnProperty(sortField)) return sortDirection ? 1 : -1;
@@ -152,11 +155,11 @@ export default function Table({
                 <span>Carregando...</span>
               </td>
             </tr>
-          ) : paginatedData.length > 0 ? (
+          ) : Array.isArray(paginatedData) && paginatedData.length > 0 ? (
             paginatedData.map((row, rowIndex) => (
               <tr 
-                key={row.id || rowIndex} 
-                onClick={() => onRowClick && onRowClick(row)}
+                key={(row && row.id) ? row.id : rowIndex} 
+                onClick={() => row && onRowClick && onRowClick(row)}
                 className={onRowClick ? styles.clickable : ''}
               >
                 {columns.map((column, colIndex) => (
@@ -168,32 +171,50 @@ export default function Table({
                       ...(column.width ? { width: column.width } : {})
                     }}
                   >
-                    {column.render ? column.render(row) : (() => {
-                      // Se o valor for undefined ou null, retornar string vazia
-                      if (row[column.field] === undefined || row[column.field] === null) {
-                        return '';
-                      }
-                      
-                      // Se o valor for um objeto, tentar extrair uma representação string adequada
-                      if (typeof row[column.field] === 'object') {
-                        // Tentar extrair propriedades comuns que representam o objeto
-                        if (row[column.field].name) return row[column.field].name;
-                        if (row[column.field].id) return String(row[column.field].id);
-                        if (row[column.field].title) return row[column.field].title;
-                        if (row[column.field].label) return row[column.field].label;
-                        
-                        // Se tiver método toString personalizado
-                        if (typeof row[column.field].toString === 'function' && 
-                            row[column.field].toString !== Object.prototype.toString) {
-                          return row[column.field].toString();
+                    {(() => {
+                      try {
+                        // Usar renderizador personalizado se existir
+                        if (column.render) {
+                          return column.render(row);
                         }
                         
-                        // Último recurso: indicar que é um objeto
-                        return '[Objeto]';
+                        // Segurança para objetos nulos
+                        if (!row) return '-';
+                        
+                        // Se o valor for undefined ou null, retornar string vazia
+                        if (row[column.field] === undefined || row[column.field] === null) {
+                          return '-';
+                        }
+                        
+                        // Se o valor for um objeto, tentar extrair uma representação string adequada
+                        if (typeof row[column.field] === 'object') {
+                          // Verificar se é uma data e formatá-la
+                          if (row[column.field] instanceof Date) {
+                            return row[column.field].toLocaleDateString();
+                          }
+                          
+                          // Tentar extrair propriedades comuns que representam o objeto
+                          if (row[column.field].name) return row[column.field].name;
+                          if (row[column.field].id) return String(row[column.field].id);
+                          if (row[column.field].title) return row[column.field].title;
+                          if (row[column.field].label) return row[column.field].label;
+                          
+                          // Se tiver método toString personalizado
+                          if (typeof row[column.field].toString === 'function' && 
+                              row[column.field].toString !== Object.prototype.toString) {
+                            return row[column.field].toString();
+                          }
+                          
+                          // Último recurso: indicar que é um objeto
+                          return '[Objeto]';
+                        }
+                        
+                        // Para outros tipos, converter para string
+                        return String(row[column.field]);
+                      } catch (error) {
+                        console.error('Erro ao renderizar célula:', error);
+                        return '-';
                       }
-                      
-                      // Para outros tipos, converter para string
-                      return String(row[column.field]);
                     })()}
                   </td>
                 ))}
@@ -202,7 +223,11 @@ export default function Table({
           ) : (
             <tr>
               <td colSpan={columns.length} className={styles.emptyMessage}>
-                {emptyMessage}
+                <div className={styles.emptyStateContainer}>
+                  <span className={styles.emptyIcon}>📋</span>
+                  <p>{emptyMessage}</p>
+                  {/* Podemos adicionar uma mensagem secundária opcional aqui se necessário */}
+                </div>
               </td>
             </tr>
           )}

@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Loading } from '@/components';
 import styles from './LoadingDemo.module.css';

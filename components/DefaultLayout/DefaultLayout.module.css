@@ -1,5 +1,4 @@
-/* Importar sistema de cores */
-@import '../../styles/colors.css';
+/* Default Layout Component */
 
 /* Layout Principal */
 .layout {
@@ -117,12 +116,13 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  color: var(--text-primary);
 }
 
 .navName {
   font-size: 14px;
   font-weight: 600;
-  color: inherit;
+  color: var(--text-primary);
 }
 
 .navItemActive .navName {
@@ -131,7 +131,7 @@
 
 .navDescription {
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   opacity: 0.8;
 }
 

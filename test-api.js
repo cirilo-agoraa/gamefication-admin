@@ -1,5 +1,5 @@
 // Script de teste da API
-const API_URL = 'http://localhost:4000';
+const API_URL = 'http://localhost:2001';
 
 async function testAPI() {
   try {

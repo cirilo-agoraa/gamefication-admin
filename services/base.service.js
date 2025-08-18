@@ -1,6 +1,6 @@
 // services/base.service.js - Classe base para todos os serviços
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:2001';
 
 export class BaseService {
   constructor(resourcePath) {
